@@ -1,0 +1,120 @@
+import { z } from "zod"
+import { projects, stages } from "../db/schema"
+
+export const errorSchemas = {
+  validation: z.object({
+    error: z.string(),
+    message: z.string(),
+    status: z.number(),
+    fields: z.record(z.string(), z.string()).optional(),
+  }),
+  notFound: z.object({
+    error: z.string(),
+    message: z.string(),
+    status: z.number(),
+  }),
+  internal: z.object({
+    error: z.string(),
+    message: z.string(),
+    status: z.number(),
+  }),
+}
+
+export const api = {
+  projects: {
+    list: {
+      method: "GET" as const,
+      path: "/api/projects",
+      responses: {
+        200: z.array(z.custom<typeof projects.$inferSelect>()),
+      },
+    },
+    get: {
+      method: "GET" as const,
+      path: "/api/projects/:id",
+      responses: {
+        200: z.object({
+          project: z.custom<typeof projects.$inferSelect>(),
+          stages: z.array(z.custom<typeof stages.$inferSelect>()),
+        }),
+        404: errorSchemas.notFound,
+      },
+    },
+    create: {
+      method: "POST" as const,
+      path: "/api/projects",
+      input: z.object({
+        name: z.string().optional(),
+        isMultistage: z.boolean(),
+        stages: z.array(
+          z.object({
+            prompt: z.string().min(1, "Prompt is required"),
+          }),
+        ),
+      }),
+      responses: {
+        201: z.custom<typeof projects.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+    delete: {
+      method: "DELETE" as const,
+      path: "/api/projects/:id",
+      responses: {
+        204: z.void(),
+        404: errorSchemas.notFound,
+      },
+    },
+    duplicate: {
+      method: "POST" as const,
+      path: "/api/projects/:id/duplicate",
+      responses: {
+        201: z.custom<typeof projects.$inferSelect>(),
+        404: errorSchemas.notFound,
+      },
+    },
+    generate: {
+      method: "POST" as const,
+      path: "/api/projects/:id/generate",
+      responses: {
+        202: z.object({ message: z.string() }),
+        400: errorSchemas.validation,
+        404: errorSchemas.notFound,
+      },
+    },
+  },
+  stages: {
+    retry: {
+      method: "POST" as const,
+      path: "/api/stages/:id/retry",
+      responses: {
+        202: z.object({ message: z.string() }),
+        400: errorSchemas.validation,
+        404: errorSchemas.notFound,
+      },
+    },
+    cancel: {
+      method: "POST" as const,
+      path: "/api/stages/:id/cancel",
+      responses: {
+        200: z.object({ message: z.string() }),
+        404: errorSchemas.notFound,
+      },
+    },
+  },
+}
+
+export function buildUrl(
+  path: string,
+  params?: Record<string, string | number>,
+): string {
+  let url = path
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (url.includes(`:${key}`)) {
+        url = url.replace(`:${key}`, String(value))
+      }
+    })
+  }
+  return url
+}
