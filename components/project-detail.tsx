@@ -8,8 +8,8 @@ import {
   useDuplicateProject,
   useRetryStage,
   useCancelGeneration,
-} from "@/src/hooks/use-projects"
-import { useSettings } from "@/src/hooks/use-settings"
+} from "@/hooks/use-projects"
+import { useSettings } from "@/hooks/use-settings"
 import { StageList } from "@/components/stage-list"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"

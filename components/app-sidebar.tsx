@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Film, Plus, Video } from "lucide-react"
-import { useProjects } from "@/src/hooks/use-projects"
+import { useProjects } from "@/hooks/use-projects"
 import {
   Sidebar,
   SidebarContent,

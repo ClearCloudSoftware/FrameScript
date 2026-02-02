@@ -1,8 +1,8 @@
 "use client"
 
 import { useQueryClient } from "@tanstack/react-query"
-import { useEventSource } from "@/src/hooks/use-event-source"
-import { api } from "@/src/lib/api-contracts"
+import { useEventSource } from "@/hooks/use-event-source"
+import { api } from "@/lib/api-contracts"
 
 export function SSESubscriber() {
   const queryClient = useQueryClient()

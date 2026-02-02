@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useSaveApiKey } from "@/src/hooks/use-settings"
+import { useSaveApiKey } from "@/hooks/use-settings"
 import {
   Dialog,
   DialogContent,

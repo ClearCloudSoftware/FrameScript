@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Loader2, Settings } from "lucide-react"
-import { useProjects } from "@/src/hooks/use-projects"
+import { useProjects } from "@/hooks/use-projects"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"

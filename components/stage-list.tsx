@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useUpdateStage } from "@/src/hooks/use-projects"
+import { useUpdateStage } from "@/hooks/use-projects"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
