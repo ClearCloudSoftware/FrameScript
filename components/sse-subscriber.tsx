@@ -13,8 +13,8 @@ export function SSESubscriber() {
       eventType === "generation_complete" ||
       eventType === "generation_failed"
     ) {
-      queryClient.invalidateQueries({ queryKey: [api.projects.list.path] })
-      queryClient.invalidateQueries({ queryKey: [api.projects.get.path] })
+      queryClient.refetchQueries({ queryKey: [api.projects.list.path] })
+      queryClient.refetchQueries({ queryKey: [api.projects.get.path] })
     }
   })
 
