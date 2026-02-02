@@ -46,9 +46,16 @@ export const api = {
       input: z.object({
         name: z.string().optional(),
         isMultistage: z.boolean(),
+        aspectRatio: z.enum(["16:9", "9:16"]).optional(),
+        resolution: z.enum(["720p", "1080p", "4k"]).optional(),
+        durationSeconds: z.union([z.literal(4), z.literal(6), z.literal(8)]).optional(),
         stages: z.array(
           z.object({
             prompt: z.string().min(1, "Prompt is required"),
+            negativePrompt: z.string().optional(),
+            aspectRatio: z.enum(["16:9", "9:16"]).optional(),
+            resolution: z.enum(["720p", "1080p", "4k"]).optional(),
+            durationSeconds: z.union([z.literal(4), z.literal(6), z.literal(8)]).optional(),
           }),
         ),
       }),

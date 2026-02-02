@@ -96,13 +96,22 @@ export function ProjectDetail({ projectId }: ProjectDetailProps) {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">{project.name}</h1>
-          <div className="mt-1 flex items-center gap-2">
+          <div className="mt-1 flex items-center gap-2 flex-wrap">
             <Badge variant={project.status === "completed" ? "default" : "secondary"}>
               {project.status}
             </Badge>
             <span className="text-sm text-muted-foreground">
               {stages.length} stage{stages.length !== 1 ? "s" : ""}
             </span>
+            {project.aspectRatio && (
+              <Badge variant="outline" className="text-xs">{project.aspectRatio}</Badge>
+            )}
+            {project.resolution && (
+              <Badge variant="outline" className="text-xs">{project.resolution}</Badge>
+            )}
+            {project.durationSeconds && (
+              <Badge variant="outline" className="text-xs">{project.durationSeconds}s</Badge>
+            )}
           </div>
         </div>
 

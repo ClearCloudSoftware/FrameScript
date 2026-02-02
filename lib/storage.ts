@@ -57,12 +57,11 @@ export class DatabaseStorage implements IStorage {
     insertProject: InsertProject,
     stagePrompts: { prompt: string }[],
   ): Promise<Project> {
-    return db.transaction((tx) => {
-      const [result] = tx
+    return await db.transaction(async (tx) => {
+      const [result] = await tx
         .insert(projects)
         .values(insertProject)
         .returning()
-        .all()
 
       if (stagePrompts.length > 0) {
         const stagesToInsert = stagePrompts.map((s, index) => ({
@@ -71,7 +70,7 @@ export class DatabaseStorage implements IStorage {
           prompt: s.prompt,
           status: "pending",
         }))
-        tx.insert(stages).values(stagesToInsert).run()
+        await tx.insert(stages).values(stagesToInsert)
       }
 
       return result
@@ -130,9 +129,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteProject(id: number): Promise<void> {
-    db.transaction((tx) => {
-      tx.delete(stages).where(eq(stages.projectId, id)).run()
-      tx.delete(projects).where(eq(projects.id, id)).run()
+    await db.transaction(async (tx) => {
+      await tx.delete(stages).where(eq(stages.projectId, id))
+      await tx.delete(projects).where(eq(projects.id, id))
     })
   }
 

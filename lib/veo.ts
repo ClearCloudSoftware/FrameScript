@@ -7,11 +7,11 @@ const POLL_INTERVAL_MS = 10_000
 export async function generateVeoVideo(
   prompt: string,
   apiKey: string,
-  _previousVideoUrl?: string,
+  previousVideoUrl?: string,
   signal?: AbortSignal,
 ): Promise<string> {
   // Mock mode for testing
-  if (apiKey.startsWith("mock_") || apiKey === "test" || apiKey === "test_key") {
+  if (apiKey.startsWith("mock_") || apiKey === "test") {
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => resolve(), 5000)
       signal?.addEventListener("abort", () => {
@@ -25,9 +25,16 @@ export async function generateVeoVideo(
   try {
     const ai = new GoogleGenAI({ apiKey })
 
+    const hasVideo = !!previousVideoUrl
+
     let operation = await ai.models.generateVideos({
       model: "veo-3.1-generate-preview",
       prompt,
+      ...(hasVideo && { video: { uri: previousVideoUrl } }),
+      config: {
+        resolution: "720p",
+        abortSignal: signal,
+      },
     })
 
     // Poll until complete
@@ -49,7 +56,6 @@ export async function generateVeoVideo(
 
     const video = operation.response?.generatedVideos?.[0]?.video
     if (video) {
-      // The video object has a uri property with the download URL
       const uri = (video as { uri?: string }).uri
       if (uri) return uri
     }

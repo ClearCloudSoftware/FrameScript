@@ -12,8 +12,8 @@ import {
   AlertCircle,
   RotateCcw,
   X,
-  Eye,
   Pencil,
+  ChevronDown,
 } from "lucide-react"
 
 type StageStatus =
@@ -28,9 +28,14 @@ type StageStatus =
 interface Stage {
   id: number
   prompt: string
+  negativePrompt: string | null
+  aspectRatio: string | null
+  resolution: string | null
+  durationSeconds: number | null
   status: string | null
   sortOrder: number
   resultUrl: string | null
+  localVideoPath: string | null
   error: string | null
 }
 
@@ -81,6 +86,7 @@ export function StageList({
 }: StageListProps) {
   const [editingId, setEditingId] = useState<number | null>(null)
   const [editPrompt, setEditPrompt] = useState("")
+  const [expandedNegPrompt, setExpandedNegPrompt] = useState<Set<number>>(new Set())
   const { mutate: updateStage, isPending: isUpdating } = useUpdateStage()
 
   const startEditing = (stage: Stage) => {
@@ -128,6 +134,15 @@ export function StageList({
                     <StatusIcon status={status} />
                     {status}
                   </Badge>
+                  {stage.resolution && (
+                    <Badge variant="outline" className="text-xs">{stage.resolution}</Badge>
+                  )}
+                  {stage.durationSeconds && (
+                    <Badge variant="outline" className="text-xs">{stage.durationSeconds}s</Badge>
+                  )}
+                  {stage.aspectRatio && stage.aspectRatio !== "16:9" && (
+                    <Badge variant="outline" className="text-xs">{stage.aspectRatio}</Badge>
+                  )}
                 </div>
 
                 {isEditing ? (
@@ -167,6 +182,28 @@ export function StageList({
                   <p className="text-xs text-destructive mt-1">
                     Error: {stage.error}
                   </p>
+                )}
+
+                {stage.negativePrompt && (
+                  <div className="mt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = new Set(expandedNegPrompt)
+                        next.has(stage.id) ? next.delete(stage.id) : next.add(stage.id)
+                        setExpandedNegPrompt(next)
+                      }}
+                      className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+                    >
+                      <ChevronDown className={`w-3 h-3 transition-transform ${expandedNegPrompt.has(stage.id) ? "rotate-180" : ""}`} />
+                      Negative prompt
+                    </button>
+                    {expandedNegPrompt.has(stage.id) && (
+                      <p className="text-xs text-muted-foreground mt-0.5 italic">
+                        {stage.negativePrompt}
+                      </p>
+                    )}
+                  </div>
                 )}
               </div>
 
@@ -208,19 +245,20 @@ export function StageList({
                   Cancel
                 </Button>
               )}
-              {stage.resultUrl && (
-                <Button variant="outline" size="sm" className="gap-1.5 text-xs" asChild>
-                  <a
-                    href={stage.resultUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Eye className="h-3 w-3" />
-                    View Video
-                  </a>
-                </Button>
-              )}
             </div>
+
+            {(stage.resultUrl || stage.localVideoPath) && (
+              <div className="mt-3">
+                <video
+                  controls
+                  preload="metadata"
+                  className="w-full rounded-lg bg-black/50"
+                  src={`/api/videos/${stage.id}`}
+                >
+                  <source src={`/api/videos/${stage.id}`} type="video/mp4" />
+                </video>
+              </div>
+            )}
           </Card>
         )
       })}

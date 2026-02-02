@@ -27,8 +27,17 @@ export const POST = withErrorHandling(async (request: Request) => {
     {
       name: input.name || "Untitled Project",
       isMultistage: input.isMultistage,
+      aspectRatio: input.aspectRatio,
+      resolution: input.resolution,
+      durationSeconds: input.durationSeconds,
     },
-    input.stages,
+    input.stages.map((s) => ({
+      prompt: s.prompt,
+      negativePrompt: s.negativePrompt,
+      aspectRatio: s.aspectRatio ?? input.aspectRatio,
+      resolution: s.resolution ?? input.resolution,
+      durationSeconds: s.durationSeconds ?? input.durationSeconds,
+    })),
   )
   return NextResponse.json(project, { status: 201 })
 })
