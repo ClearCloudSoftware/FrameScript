@@ -43,14 +43,14 @@ export function AppSidebar() {
             </p>
           ) : (
             projects.map(
-              (project: { id: number; title: string; status: string }) => {
+              (project: { id: number; name: string; status: string }) => {
                 const isActive = pathname === `/projects/${project.id}`
                 return (
                   <SidebarMenuItem key={project.id}>
                     <SidebarMenuButton asChild isActive={isActive}>
                       <Link href={`/projects/${project.id}`}>
                         <Video className="h-4 w-4" />
-                        <span className="truncate">{project.title}</span>
+                        <span className="truncate">{project.name}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
