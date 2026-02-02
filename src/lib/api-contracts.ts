@@ -83,7 +83,35 @@ export const api = {
       },
     },
   },
+  settings: {
+    get: {
+      method: "GET" as const,
+      path: "/api/settings",
+      responses: {
+        200: z.object({ hasApiKey: z.boolean() }),
+      },
+    },
+    update: {
+      method: "PUT" as const,
+      path: "/api/settings",
+      input: z.object({ apiKey: z.string().min(1) }),
+      responses: {
+        200: z.object({ success: z.boolean() }),
+        400: errorSchemas.validation,
+      },
+    },
+  },
   stages: {
+    update: {
+      method: "PATCH" as const,
+      path: "/api/stages/:id",
+      input: z.object({ prompt: z.string().min(1) }),
+      responses: {
+        200: z.custom<typeof stages.$inferSelect>(),
+        400: errorSchemas.validation,
+        404: errorSchemas.notFound,
+      },
+    },
     retry: {
       method: "POST" as const,
       path: "/api/stages/:id/retry",
