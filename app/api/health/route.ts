@@ -4,7 +4,7 @@ import { NextResponse } from "next/server"
 
 export async function GET() {
   try {
-    await db.execute(sql`SELECT 1 as ok`)
+    db.run(sql`SELECT 1`)
     return NextResponse.json({ status: "ok", db: "connected" })
   } catch (error) {
     return NextResponse.json(

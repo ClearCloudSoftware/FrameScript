@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 const envSchema = z.object({
-  DATABASE_URL: z.string().url(),
+  DATABASE_PATH: z.string().optional().default("./data/framescript.db"),
   GOOGLE_API_KEY: z.string().optional(),
 })
 

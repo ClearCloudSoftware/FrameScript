@@ -1,37 +1,38 @@
 import {
-  pgTable,
-  serial,
+  sqliteTable,
   text,
-  boolean,
   integer,
-  timestamp,
   index,
-} from "drizzle-orm/pg-core"
+} from "drizzle-orm/sqlite-core"
 import { createInsertSchema } from "drizzle-zod"
 import { z } from "zod"
-import { relations } from "drizzle-orm"
+import { relations, sql } from "drizzle-orm"
 
 // Settings (key-value store)
-export const settings = pgTable("settings", {
+export const settings = sqliteTable("settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" })
+    .notNull()
+    .default(sql`(unixepoch())`),
 })
 
 // Projects (Videos)
-export const projects = pgTable("projects", {
-  id: serial("id").primaryKey(),
+export const projects = sqliteTable("projects", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull().default("Untitled Video"),
-  isMultistage: boolean("is_multistage").default(false),
+  isMultistage: integer("is_multistage", { mode: "boolean" }).default(false),
   status: text("status").notNull().default("pending"), // pending, processing, completed, failed
-  createdAt: timestamp("created_at").defaultNow(),
+  createdAt: integer("created_at", { mode: "timestamp" }).default(
+    sql`(unixepoch())`,
+  ),
 })
 
 // Stages (Segments of the video)
-export const stages = pgTable(
+export const stages = sqliteTable(
   "stages",
   {
-    id: serial("id").primaryKey(),
+    id: integer("id").primaryKey({ autoIncrement: true }),
     projectId: integer("project_id")
       .notNull()
       .references(() => projects.id, { onDelete: "cascade" }),
@@ -40,7 +41,9 @@ export const stages = pgTable(
     status: text("status").notNull().default("pending"),
     resultUrl: text("result_url"),
     error: text("error"),
-    createdAt: timestamp("created_at").defaultNow(),
+    createdAt: integer("created_at", { mode: "timestamp" }).default(
+      sql`(unixepoch())`,
+    ),
   },
   (table) => [index("stages_project_id_idx").on(table.projectId)],
 )
@@ -82,5 +85,5 @@ export type CreateProjectRequest = {
 }
 
 export type GenerateRequest = {
-  apiKey: string // Passed in header usually, but typed here for clarity if body used
+  apiKey: string
 }
