@@ -57,11 +57,12 @@ export class DatabaseStorage implements IStorage {
     insertProject: InsertProject,
     stagePrompts: { prompt: string }[],
   ): Promise<Project> {
-    return await db.transaction(async (tx) => {
-      const [result] = await tx
+    return db.transaction((tx) => {
+      const [result] = tx
         .insert(projects)
         .values(insertProject)
         .returning()
+        .all()
 
       if (stagePrompts.length > 0) {
         const stagesToInsert = stagePrompts.map((s, index) => ({
@@ -70,7 +71,7 @@ export class DatabaseStorage implements IStorage {
           prompt: s.prompt,
           status: "pending",
         }))
-        await tx.insert(stages).values(stagesToInsert)
+        tx.insert(stages).values(stagesToInsert).run()
       }
 
       return result
@@ -104,14 +105,15 @@ export class DatabaseStorage implements IStorage {
 
     const sourceStages = await this.getProjectStages(sourceId)
 
-    return await db.transaction(async (tx) => {
-      const [newProject] = await tx
+    return db.transaction((tx) => {
+      const [newProject] = tx
         .insert(projects)
         .values({
           name: `${source.name} (Copy)`,
           isMultistage: source.isMultistage,
         })
         .returning()
+        .all()
 
       if (sourceStages.length > 0) {
         const stagesToInsert = sourceStages.map((s) => ({
@@ -120,7 +122,7 @@ export class DatabaseStorage implements IStorage {
           prompt: s.prompt,
           status: "pending",
         }))
-        await tx.insert(stages).values(stagesToInsert)
+        tx.insert(stages).values(stagesToInsert).run()
       }
 
       return newProject
@@ -128,9 +130,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteProject(id: number): Promise<void> {
-    await db.transaction(async (tx) => {
-      await tx.delete(stages).where(eq(stages.projectId, id))
-      await tx.delete(projects).where(eq(projects.id, id))
+    db.transaction((tx) => {
+      tx.delete(stages).where(eq(stages.projectId, id)).run()
+      tx.delete(projects).where(eq(projects.id, id)).run()
     })
   }
 
