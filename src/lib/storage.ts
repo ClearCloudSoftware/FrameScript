@@ -1,6 +1,7 @@
 import {
   projects,
   stages,
+  settings,
   type Project,
   type Stage,
   type InsertProject,
@@ -26,6 +27,9 @@ export interface IStorage {
   getStage(id: number): Promise<Stage | undefined>
   duplicateProject(sourceId: number): Promise<Project>
   deleteProject(id: number): Promise<void>
+  getSetting(key: string): Promise<string | null>
+  setSetting(key: string, value: string): Promise<void>
+  updateStagePrompt(id: number, prompt: string): Promise<Stage>
 }
 
 export class DatabaseStorage implements IStorage {
@@ -128,6 +132,33 @@ export class DatabaseStorage implements IStorage {
       await tx.delete(stages).where(eq(stages.projectId, id))
       await tx.delete(projects).where(eq(projects.id, id))
     })
+  }
+
+  async getSetting(key: string): Promise<string | null> {
+    const [row] = await db
+      .select()
+      .from(settings)
+      .where(eq(settings.key, key))
+    return row?.value ?? null
+  }
+
+  async setSetting(key: string, value: string): Promise<void> {
+    await db
+      .insert(settings)
+      .values({ key, value })
+      .onConflictDoUpdate({
+        target: settings.key,
+        set: { value, updatedAt: new Date() },
+      })
+  }
+
+  async updateStagePrompt(id: number, prompt: string): Promise<Stage> {
+    const [updated] = await db
+      .update(stages)
+      .set({ prompt })
+      .where(eq(stages.id, id))
+      .returning()
+    return updated
   }
 }
 

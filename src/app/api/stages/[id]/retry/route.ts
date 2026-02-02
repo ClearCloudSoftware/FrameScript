@@ -1,15 +1,20 @@
 import { NextResponse } from "next/server"
 import { withErrorHandling } from "../../../../../lib/api-utils"
-import { extractApiKey } from "../../../../../lib/api-key"
 import { storage } from "../../../../../lib/storage"
 import { retryStageGeneration } from "../../../../../lib/generation"
 import { NotFoundError, ValidationError } from "../../../../../lib/errors"
 import { logger } from "../../../../../lib/logger"
 
-export const POST = withErrorHandling(async (request, { params }) => {
+export const POST = withErrorHandling(async (_request, { params }) => {
   const { id } = await params
   const stageId = Number(id)
-  const apiKey = extractApiKey(request)
+
+  const apiKey = await storage.getSetting("apiKey")
+  if (!apiKey) {
+    throw new ValidationError(
+      "API key not configured. Please set it in Settings.",
+    )
+  }
 
   const stage = await storage.getStage(stageId)
   if (!stage) {

@@ -11,6 +11,13 @@ import { createInsertSchema } from "drizzle-zod"
 import { z } from "zod"
 import { relations } from "drizzle-orm"
 
+// Settings (key-value store)
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+})
+
 // Projects (Videos)
 export const projects = pgTable("projects", {
   id: serial("id").primaryKey(),
